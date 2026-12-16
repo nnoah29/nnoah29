@@ -100,7 +100,7 @@ describe('Firebase ID token verification', () => {
   const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
   const publicPem = publicKey.export({ type: 'spki', format: 'pem' }).toString();
   const certs = { 'kid-1': publicPem };
-  const projectId = 'kempt-theme-vvg3r';
+  const projectId = 'nnoah29-portfolio';
   const now = 1_700_000_000;
 
   const basePayload = {
