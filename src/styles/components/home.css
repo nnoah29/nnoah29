@@ -1,0 +1,11 @@
+[data-scope="services"],
+[data-scope="portfolio"],
+[data-scope="testimonials"],
+[data-scope="blog"],
+[data-scope="contact"],
+[data-scope="company"],
+[data-scope="footer"] {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 500px;
+    
+}

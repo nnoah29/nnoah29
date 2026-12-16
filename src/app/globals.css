@@ -1,0 +1,105 @@
+@import "../../public/assets/css/bootstrap.min.css";
+@import "../styles/remixicon.css";
+@import "../../public/assets/css/magnific-popup.css";
+@import "../../public/assets/css/nice-select.min.css";
+@import "../../public/assets/css/animate.min.css";
+@import "../../public/assets/css/mobilemenu.css";
+@import "../../public/assets/css/slick.min.css";
+@import "../../public/assets/css/spacing.css";
+@import "../../public/assets/css/style.css";
+@import "../../public/assets/css/responsive.css";
+
+@import "@fontsource/poppins/100.css";
+@import "@fontsource/poppins/200.css";
+@import "@fontsource/poppins/300.css";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "@fontsource/poppins/800.css";
+@import "@fontsource/poppins/900.css";
+@import "@fontsource/poppins/100-italic.css";
+@import "@fontsource/poppins/200-italic.css";
+@import "@fontsource/poppins/300-italic.css";
+@import "@fontsource/poppins/400-italic.css";
+@import "@fontsource/poppins/500-italic.css";
+@import "@fontsource/poppins/600-italic.css";
+@import "@fontsource/poppins/700-italic.css";
+@import "@fontsource/poppins/800-italic.css";
+@import "@fontsource/poppins/900-italic.css";
+
+@import "@fontsource/oswald/200.css";
+@import "@fontsource/oswald/300.css";
+@import "@fontsource/oswald/400.css";
+@import "@fontsource/oswald/500.css";
+@import "@fontsource/oswald/600.css";
+@import "@fontsource/oswald/700.css";
+
+/* Parallax global GPU hint — applied to all parallax targets */
+[class*="hero-content"],
+[class*="hero-image"],
+[class*="nido"],
+[class*="story"],
+[class*="main-container"],
+[class*="some-word1"],
+[class*="some-word2"],
+[class*="service-item"],
+[class*="testimonial-item"],
+[class*="portfolio-box"],
+[class*="custom-icon"],
+[class*="company-list"],
+[class*="section-title"] {
+  will-change: transform;
+  transition: transform 0.05s linear;
+}
+
+/* Bootstrap rows (negative gutters) overflow the viewport by a few px on small screens */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Host wrappers matching Angular custom elements */
+[data-scope="cursor"] {
+  display: contents;
+}
+
+[data-scope="mira-home"] {
+  display: block;
+}
+
+[data-scope="mira-doc"] {
+  display: block;
+}
+
+.mira-icon {
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.mira-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Scoped component styles (loaded after global CSS, matching Angular ViewEncapsulation) */
+@import "../styles/components/home.css";
+@import "../styles/components/header.css";
+@import "../styles/components/nav.css";
+@import "../styles/components/hero.css";
+@import "../styles/components/about.css";
+@import "../styles/components/services.css";
+@import "../styles/components/portfolio.css";
+@import "../styles/components/project-card.css";
+@import "../styles/components/testimonials.css";
+@import "../styles/components/blog.css";
+@import "../styles/components/contact.css";
+@import "../styles/components/company.css";
+@import "../styles/components/footer.css";
+@import "../styles/components/projects.css";
+@import "../styles/components/mira-shell.css";
+@import "../styles/components/mira-home.css";
+@import "../styles/components/mira-doc.css";

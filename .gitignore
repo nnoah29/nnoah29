@@ -1,12 +1,13 @@
 # Dependencies
 node_modules/
 
-# Angular
-.angular/cache/
+# Next.js
+.next/
+out/
+next-env.d.ts
+tsconfig.tsbuildinfo
 dist/
 tmp/
-out-tsc/
-bazel-out/
 
 # Environment files
 .env

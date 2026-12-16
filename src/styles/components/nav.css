@@ -1,0 +1,122 @@
+[data-scope="nav"] .side-nav {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 150px; 
+    height: 300px;
+    z-index: 1000;
+    pointer-events: none;
+    mix-blend-mode: difference; 
+}
+
+
+[data-scope="nav"] .vertical-line {
+    position: absolute;
+    right: 40px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.15);
+    z-index: 1;
+}
+
+[data-scope="nav"] .nav-items {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    gap: 30px;
+}
+
+[data-scope="nav"] .nav-item {
+    position: relative;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    pointer-events: auto; 
+}
+
+
+[data-scope="nav"] .nav-num {
+    position: absolute;
+    right: 65px;
+    color: #ffffff;
+    font-family: var(--title-font, sans-serif);
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+[data-scope="nav"] .nav-line {
+    position: absolute;
+    right: 40px;
+    width: 15px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.4);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: right;
+}
+
+
+[data-scope="nav"] .nav-name {
+    position: absolute;
+    right: 48px; 
+    color: #ffffff;
+    font-family: var(--title-font, sans-serif);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0;
+    transform: translateX(10px); 
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap; 
+}
+
+
+[data-scope="nav"] .nav-item.active .nav-line {
+    width: 60px;
+    right: 15px; 
+    background: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+[data-scope="nav"] .nav-item.active .nav-num {
+    opacity: 1;
+    transform: translateX(0);
+    right: 90px;
+}
+
+
+[data-scope="nav"] .nav-item.active .nav-name {
+    opacity: 0;
+}
+
+
+
+[data-scope="nav"] .nav-item:hover:not(.active) .nav-line {
+    width: 0px;
+    opacity: 0;
+}
+
+
+[data-scope="nav"] .nav-item:hover:not(.active) .nav-name {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+
+@media (max-width: 1000px) {
+
+    [data-scope="nav"] .side-nav {
+        display: none;
+    }
+
+}
