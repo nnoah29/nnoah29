@@ -1,9 +1,16 @@
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { Lang, translate } from '@/lib/i18n';
+import { Lang, translateWithOverrides } from '@/lib/i18n';
 
-export function Contact({ lang }: { lang: Lang }) {
+export function Contact({
+  lang,
+  overrides,
+}: {
+  lang: Lang;
+  overrides?: Record<string, string>;
+}) {
+  const t = (key: string) => translateWithOverrides(lang, key, overrides);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -59,8 +66,8 @@ export function Contact({ lang }: { lang: Lang }) {
           <div className="row gx-5">
             <div className="col-lg-5 mb-5 mb-lg-0">
               <div className="contact-text-part wow fadeInUp delay-0-2s">
-                <h2 className="massive-title">{translate(lang, 'contact.title')}</h2>
-                <p className="subtitle mb-5">{translate(lang, 'contact.subtitle')}</p>
+                <h2 className="massive-title">{t('contact.title')}</h2>
+                <p className="subtitle mb-5">{t('contact.subtitle')}</p>
 
                 <div className="contact-info-list">
                   <div className="single-contact-item wow fadeInUp" data-wow-delay=".2s">
@@ -68,8 +75,8 @@ export function Contact({ lang }: { lang: Lang }) {
                       <i className="ri-map-pin-line"></i>
                     </span>
                     <div>
-                      <h3>{translate(lang, 'contact.officeLocation')}</h3>
-                      <p>{translate(lang, 'contact.officeLocationValue')}</p>
+                      <h3>{t('contact.officeLocation')}</h3>
+                      <p>{t('contact.officeLocationValue')}</p>
                     </div>
                   </div>
                   <div className="single-contact-item wow fadeInUp" data-wow-delay=".4s">
@@ -77,8 +84,8 @@ export function Contact({ lang }: { lang: Lang }) {
                       <i className="ri-headphone-line"></i>
                     </span>
                     <div>
-                      <h3>{translate(lang, 'contact.contactNumber')}</h3>
-                      <p>{translate(lang, 'contact.contactNumberValue')}</p>
+                      <h3>{t('contact.contactNumber')}</h3>
+                      <p>{t('contact.contactNumberValue')}</p>
                     </div>
                   </div>
                   <div className="single-contact-item wow fadeInUp" data-wow-delay=".6s">
@@ -86,14 +93,14 @@ export function Contact({ lang }: { lang: Lang }) {
                       <i className="ri-mail-line"></i>
                     </span>
                     <div>
-                      <h3>{translate(lang, 'contact.emailAddress')}</h3>
-                      <p>{translate(lang, 'contact.emailAddressValue')}</p>
+                      <h3>{t('contact.emailAddress')}</h3>
+                      <p>{t('contact.emailAddressValue')}</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="contact-socials wow fadeInUp" data-wow-delay=".8s">
-                  <h3>{translate(lang, 'contact.followMe')}</h3>
+                  <h3>{t('contact.followMe')}</h3>
                   <ul className="social-links">
                     <li>
                       <a
@@ -153,7 +160,7 @@ export function Contact({ lang }: { lang: Lang }) {
             <div className="col-lg-7">
               <div className="contact-form-wrapper wow fadeInUp delay-0-4s">
                 <form id="contactForm" className="modern-contact-form" onSubmit={onSubmit}>
-                  <h3 className="form-title">{translate(lang, 'contact.form.title')}</h3>
+                  <h3 className="form-title">{t('contact.form.title')}</h3>
                   <div className="row">
                     <div className="col-md-6">
                       <div className="form-group">
@@ -167,7 +174,7 @@ export function Contact({ lang }: { lang: Lang }) {
                           placeholder=" "
                           required
                         />
-                        <label htmlFor="name">{translate(lang, 'contact.form.fullName')}</label>
+                        <label htmlFor="name">{t('contact.form.fullName')}</label>
                         <span className="focus-border"></span>
                       </div>
                     </div>
@@ -183,7 +190,7 @@ export function Contact({ lang }: { lang: Lang }) {
                           placeholder=" "
                           required
                         />
-                        <label htmlFor="email">{translate(lang, 'contact.form.emailAddress')}</label>
+                        <label htmlFor="email">{t('contact.form.emailAddress')}</label>
                         <span className="focus-border"></span>
                       </div>
                     </div>
@@ -199,7 +206,7 @@ export function Contact({ lang }: { lang: Lang }) {
                           placeholder=" "
                           required
                         />
-                        <label htmlFor="subject">{translate(lang, 'contact.form.subject')}</label>
+                        <label htmlFor="subject">{t('contact.form.subject')}</label>
                         <span className="focus-border"></span>
                       </div>
                     </div>
@@ -215,7 +222,7 @@ export function Contact({ lang }: { lang: Lang }) {
                           placeholder=" "
                           required
                         />
-                        <label htmlFor="message">{translate(lang, 'contact.form.message')}</label>
+                        <label htmlFor="message">{t('contact.form.message')}</label>
                         <span className="focus-border"></span>
                       </div>
                     </div>
@@ -227,8 +234,8 @@ export function Contact({ lang }: { lang: Lang }) {
                       >
                         <span className="btn-text">
                           {status === 'loading'
-                            ? translate(lang, 'contact.form.sending')
-                            : translate(lang, 'contact.form.sendButton')}
+                            ? t('contact.form.sending')
+                            : t('contact.form.sendButton')}
                         </span>
                         <span className="btn-icon">
                           <i className="ri-arrow-right-up-line"></i>
@@ -237,12 +244,12 @@ export function Contact({ lang }: { lang: Lang }) {
 
                       {status === 'success' && (
                         <div className="mt-3 form-alert alert-success">
-                          {translate(lang, 'contact.form.success')}
+                          {t('contact.form.success')}
                         </div>
                       )}
                       {status === 'error' && (
                         <div className="mt-3 form-alert alert-error">
-                          {translate(lang, 'contact.form.error')}
+                          {t('contact.form.error')}
                         </div>
                       )}
                     </div>

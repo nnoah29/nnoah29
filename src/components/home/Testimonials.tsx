@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Lang, translate } from '@/lib/i18n';
+import { Lang, translateWithOverrides } from '@/lib/i18n';
 
 export interface Testimonial {
   id: string;
@@ -26,15 +26,32 @@ function padIndex(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-export function Testimonials({ lang }: { lang: Lang }) {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+export function Testimonials({
+  lang,
+  initialTestimonials,
+  overrides,
+}: {
+  lang: Lang;
+  initialTestimonials?: Testimonial[];
+  overrides?: Record<string, string>;
+}) {
+  const t = (key: string) => translateWithOverrides(lang, key, overrides);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(
+    () => initialTestimonials ?? []
+  );
   const [active, setActive] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
+    if (initialTestimonials !== undefined) {
+      return () => {
+        timersRef.current.forEach(clearTimeout);
+      };
+    }
+
     let cancelled = false;
-    fetch('https://nnoah29-backend.vercel.app/api/testimonials')
+    fetch('/api/testimonials')
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed'))))
       .then((data: { testimonials: Testimonial[] }) => {
         if (!cancelled) {
@@ -50,7 +67,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
       cancelled = true;
       timersRef.current.forEach(clearTimeout);
     };
-  }, []);
+  }, [initialTestimonials]);
 
   if (testimonials.length === 0) {
     return null;
@@ -88,7 +105,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
           <div className="row">
             <div className="col-lg-12 testi-section-header">
               <div className="wow fadeInUp delay-0-2s section-title">
-                <h2 dangerouslySetInnerHTML={{ __html: translate(lang, 'testimonials.title') }} />
+                <h2 dangerouslySetInnerHTML={{ __html: t('testimonials.title') }} />
               </div>
             </div>
           </div>
@@ -183,7 +200,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
                   </svg>
                 </button>
                 <a href="#contact" className="testi-review-btn">
-                  {translate(lang, 'testimonials.leaveReview')}
+                  {t('testimonials.leaveReview')}
                 </a>
               </div>
             </div>

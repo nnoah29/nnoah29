@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Lang, translate } from '@/lib/i18n';
+import { Lang, translateWithOverrides } from '@/lib/i18n';
 import {
   Project,
   fetchPortfolioWithRetry,
@@ -18,9 +18,22 @@ function withSiteProjects(projects: Project[]): Project[] {
   return [...SITE_PROJECTS, ...projects.filter((p) => !isSiteProject(p.name))].slice(0, MAX_CARDS);
 }
 
-export function Portfolio({ lang }: { lang: Lang }) {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+export function Portfolio({
+  lang,
+  initialProjects,
+  overrides,
+}: {
+  lang: Lang;
+  initialProjects?: Project[];
+  overrides?: Record<string, string>;
+}) {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    translateWithOverrides(lang, key, overrides, params);
+  const hasInitial = Boolean(initialProjects && initialProjects.length > 0);
+  const [projects, setProjects] = useState<Project[]>(() =>
+    hasInitial ? withSiteProjects(initialProjects!) : []
+  );
+  const [loading, setLoading] = useState(!hasInitial);
   const [error, setError] = useState<string | null>(null);
 
   const loadProjects = useCallback(async () => {
@@ -46,8 +59,9 @@ export function Portfolio({ lang }: { lang: Lang }) {
   }, []);
 
   useEffect(() => {
+    if (hasInitial) return;
     loadProjects();
-  }, [loadProjects]);
+  }, [hasInitial, loadProjects]);
 
   return (
     <div data-scope="portfolio">
@@ -57,7 +71,7 @@ export function Portfolio({ lang }: { lang: Lang }) {
           <div className="row">
             <div className="col-lg-12 project-header">
               <div className="wow fadeInUp delay-0-2s section-title">
-                <h2 dangerouslySetInnerHTML={{ __html: translate(lang, 'portfolio.title') }} />
+                <h2 dangerouslySetInnerHTML={{ __html: t('portfolio.title') }} />
               </div>
             </div>
           </div>
@@ -66,7 +80,7 @@ export function Portfolio({ lang }: { lang: Lang }) {
             {/* Loading */}
             {loading && (
               <div className="loading-state">
-                <p>{translate(lang, 'portfolio.loading')}</p>
+                <p>{t('portfolio.loading')}</p>
               </div>
             )}
 
@@ -74,7 +88,7 @@ export function Portfolio({ lang }: { lang: Lang }) {
             {error && !loading && (
               <div className="error-state">
                 <p>
-                  {translate(lang, 'portfolio.error', {
+                  {t('portfolio.error', {
                     error: error.toUpperCase(),
                   })}
                 </p>
@@ -84,7 +98,7 @@ export function Portfolio({ lang }: { lang: Lang }) {
                   style={{ marginTop: '15px' }}
                   onClick={loadProjects}
                 >
-                  {translate(lang, 'portfolio.retry')}
+                  {t('portfolio.retry')}
                 </button>
               </div>
             )}
@@ -93,7 +107,13 @@ export function Portfolio({ lang }: { lang: Lang }) {
             {!loading && !error && (
               <div className="projects-grid">
                 {projects.map((project, i) => (
-                  <ProjectCard key={project.name} project={project} index={i} lang={lang} />
+                  <ProjectCard
+                    key={project.name}
+                    project={project}
+                    index={i}
+                    lang={lang}
+                    overrides={overrides}
+                  />
                 ))}
               </div>
             )}
@@ -102,7 +122,7 @@ export function Portfolio({ lang }: { lang: Lang }) {
             {!loading && (
               <div className="see-all">
                 <Link className="theme-btn" href={`/${lang}/projects`}>
-                  {translate(lang, 'portfolio.seeAll')}
+                  {t('portfolio.seeAll')}
                   <i className="ri-arrow-right-line"></i>
                 </Link>
               </div>
@@ -111,7 +131,7 @@ export function Portfolio({ lang }: { lang: Lang }) {
             {/* Empty state */}
             {!loading && !error && projects.length === 0 && (
               <div className="empty-state">
-                <p>{translate(lang, 'portfolio.emptyState')}</p>
+                <p>{t('portfolio.emptyState')}</p>
               </div>
             )}
           </div>

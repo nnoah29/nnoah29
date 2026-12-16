@@ -19,6 +19,22 @@ export function translate(
   key: string,
   params?: Record<string, string | number>
 ): string {
+  return translateWithOverrides(lang, key, undefined, params);
+}
+
+export function translateWithOverrides(
+  lang: Lang,
+  key: string,
+  overrides?: Record<string, string>,
+  params?: Record<string, string | number>
+): string {
+  const overrideValue = overrides?.[key];
+  if (typeof overrideValue === 'string' && overrideValue.length > 0) {
+    if (!params) return overrideValue;
+    return overrideValue.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name: string) =>
+      name in params ? String(params[name]) : ''
+    );
+  }
   const parts = key.split('.');
   let current: unknown = DICTIONARIES[lang] ?? DICTIONARIES.en;
   for (const part of parts) {

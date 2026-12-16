@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Lang, translate } from '@/lib/i18n';
+import { Lang, translateWithOverrides } from '@/lib/i18n';
 import { Project } from '@/lib/portfolio';
 import { PROJECT_ICONS } from '@/lib/project-icons';
 
@@ -7,15 +7,18 @@ export function ProjectCard({
   project,
   index,
   lang,
+  overrides,
 }: {
   project: Project;
   index: number;
   lang: Lang;
+  overrides?: Record<string, string>;
 }) {
+  const t = (key: string) => translateWithOverrides(lang, key, overrides);
   const iconHtml = PROJECT_ICONS[index % PROJECT_ICONS.length];
   const desc = project.descriptionKey
-    ? translate(lang, project.descriptionKey)
-    : project.description || translate(lang, 'portfolio.defaultDescription');
+    ? t(project.descriptionKey)
+    : project.description || t('portfolio.defaultDescription');
 
   return (
     <div data-scope="project-card">
@@ -49,7 +52,7 @@ export function ProjectCard({
 
         {/* Hover action */}
         <div className="card-action">
-          <span>{translate(lang, 'portfolio.viewProject')}</span>
+          <span>{t('portfolio.viewProject')}</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="20"
@@ -70,7 +73,7 @@ export function ProjectCard({
         {project.route ? (
           <Link href={`/${lang}/${project.route}`} className="absolute-link">
             <span className="visually-hidden">
-              {translate(lang, 'portfolio.viewProject')} {project.name}
+              {t('portfolio.viewProject')} {project.name}
             </span>
           </Link>
         ) : (
@@ -81,7 +84,7 @@ export function ProjectCard({
             className="absolute-link"
           >
             <span className="visually-hidden">
-              {translate(lang, 'portfolio.viewProject')} {project.name}
+              {t('portfolio.viewProject')} {project.name}
             </span>
           </a>
         )}

@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdminEmail() {
+      return request.auth != null
+        && request.auth.token.email == "toffanoah@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    // Espace privé de la console admin (brouillons et historique de versions)
+    match /users/{userId}/portfolios/{portfolioId} {
+      allow read, write: if isAdminEmail() && request.auth.uid == userId;
+
+      match /revisions/{revisionId} {
+        allow read, write: if isAdminEmail() && request.auth.uid == userId;
+      }
+    }
+
+    // Données publiques du site : lecture autorisée pour SSR/API, écriture réservée à l'admin
+    match /linkedin_posts/{postId} {
+      allow read: if true;
+      allow write: if isAdminEmail();
+    }
+
+    match /testimonials/{itemId} {
+      allow read: if true;
+      allow write: if isAdminEmail();
+    }
+
+    match /site_content/{key} {
+      allow read: if true;
+      allow write: if isAdminEmail();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

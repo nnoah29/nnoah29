@@ -1,4 +1,5 @@
 import { isSupportedLang } from '@/lib/i18n';
+import { getHomePageData } from '@/lib/backend/publicData';
 import { Cursor } from '@/components/Cursor';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/home/Hero';
@@ -12,6 +13,8 @@ import { Company } from '@/components/home/Company';
 import { Footer } from '@/components/Footer';
 import { Nav } from '@/components/Nav';
 
+export const revalidate = 3600;
+
 export default async function HomePage({
   params,
 }: {
@@ -22,20 +25,23 @@ export default async function HomePage({
     return null;
   }
 
+  const data = await getHomePageData();
+  const overrides = data.content[lang];
+
   return (
     <>
       <Cursor />
       <Header lang={lang} />
-      <Hero lang={lang} />
-      <About lang={lang} />
-      <Services lang={lang} />
-      <Portfolio lang={lang} />
-      <Testimonials lang={lang} />
-      <Blog lang={lang} />
-      <Contact lang={lang} />
+      <Hero lang={lang} overrides={overrides} />
+      <About lang={lang} overrides={overrides} />
+      <Services lang={lang} overrides={overrides} />
+      <Portfolio lang={lang} initialProjects={data.projects} overrides={overrides} />
+      <Testimonials lang={lang} initialTestimonials={data.testimonials} overrides={overrides} />
+      <Blog lang={lang} initialPosts={data.posts} overrides={overrides} />
+      <Contact lang={lang} overrides={overrides} />
       <Company />
-      <Footer lang={lang} />
-      <Nav lang={lang} />
+      <Footer lang={lang} overrides={overrides} />
+      <Nav lang={lang} overrides={overrides} />
     </>
   );
 }

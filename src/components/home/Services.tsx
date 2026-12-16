@@ -1,10 +1,17 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Lang, translate } from '@/lib/i18n';
+import { Lang, translateWithOverrides } from '@/lib/i18n';
 import { parallax } from '@/lib/parallax';
 
-export function Services({ lang }: { lang: Lang }) {
+export function Services({
+  lang,
+  overrides,
+}: {
+  lang: Lang;
+  overrides?: Record<string, string>;
+}) {
+  const t = (key: string) => translateWithOverrides(lang, key, overrides);
   const sectionTitleRef = useRef<HTMLDivElement>(null);
   const serviceItemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -44,7 +51,7 @@ export function Services({ lang }: { lang: Lang }) {
 
         <div className="container">
           <div className="services-header wow fadeInUp delay-0-2s" ref={sectionTitleRef}>
-            <h2>{translate(lang, 'services.title')}</h2>
+            <h2>{t('services.title')}</h2>
           </div>
 
           <div className="services-list">
@@ -61,8 +68,8 @@ export function Services({ lang }: { lang: Lang }) {
                   <div className="service-line"></div>
                 </div>
                 <div className="service-body">
-                  <h4>{translate(lang, `services.${item.key}.title`)}</h4>
-                  <p>{translate(lang, `services.${item.key}.description`)}</p>
+                  <h4>{t(`services.${item.key}.title`)}</h4>
+                  <p>{t(`services.${item.key}.description`)}</p>
                 </div>
                 <div className="service-arrow">
                   <i className="ri-arrow-right-up-line"></i>

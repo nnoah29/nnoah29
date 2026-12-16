@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Lang, translate } from '@/lib/i18n';
+import { Lang, translateWithOverrides } from '@/lib/i18n';
 
 export interface LinkedInPost {
   id: string;
@@ -20,14 +20,24 @@ function formatDate(isoDate: string, lang: Lang): string {
   return date.toLocaleDateString(lang, { month: 'long', year: 'numeric' });
 }
 
-export function Blog({ lang }: { lang: Lang }) {
-  const [posts, setPosts] = useState<LinkedInPost[]>([]);
-  const [loading, setLoading] = useState(true);
+export function Blog({
+  lang,
+  initialPosts,
+  overrides,
+}: {
+  lang: Lang;
+  initialPosts?: LinkedInPost[];
+  overrides?: Record<string, string>;
+}) {
+  const t = (key: string) => translateWithOverrides(lang, key, overrides);
+  const [posts, setPosts] = useState<LinkedInPost[]>(() => initialPosts ?? []);
+  const [loading, setLoading] = useState(initialPosts === undefined);
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    if (initialPosts !== undefined) return;
     let cancelled = false;
-    fetch('https://nnoah29-backend.vercel.app/api/linkedin/posts')
+    fetch('/api/linkedin/posts')
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed'))))
       .then((data: { posts: LinkedInPost[]; total: number; cached: boolean }) => {
         if (!cancelled) {
@@ -46,7 +56,7 @@ export function Blog({ lang }: { lang: Lang }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialPosts]);
 
   if (!loading && !error && posts.length === 0) {
     return null;
@@ -59,7 +69,7 @@ export function Blog({ lang }: { lang: Lang }) {
           <div className="row">
             <div className="col-xl-12 col-lg-12">
               <div className="section-title wow fadeInUp delay-0-2s">
-                <h2>{translate(lang, 'blog.title')}</h2>
+                <h2>{t('blog.title')}</h2>
               </div>
             </div>
           </div>
@@ -67,14 +77,14 @@ export function Blog({ lang }: { lang: Lang }) {
           {loading ? (
             <div className="row">
               <div className="col-12 text-center" style={{ padding: '50px 0' }}>
-                <p style={{ color: 'var(--white-color)' }}>{translate(lang, 'blog.loading')}</p>
+                <p style={{ color: 'var(--white-color)' }}>{t('blog.loading')}</p>
               </div>
             </div>
           ) : error ? (
             <div className="row">
               <div className="col-12 text-center" style={{ padding: '50px 0' }}>
                 <p className="text-danger" style={{ color: 'red' }}>
-                  {translate(lang, 'blog.error')}
+                  {t('blog.error')}
                 </p>
               </div>
             </div>
@@ -86,7 +96,7 @@ export function Blog({ lang }: { lang: Lang }) {
                     <a href={post.url} target="_blank" rel="noopener noreferrer">
                       <img
                         src={post.image_url || '/assets/images/blog/blog2.jpg'}
-                        alt={translate(lang, 'blog.postAlt')}
+                        alt={t('blog.postAlt')}
                       />
                     </a>
                     <div className="blog-post-category">
@@ -99,7 +109,7 @@ export function Blog({ lang }: { lang: Lang }) {
                 <div className="col-lg-6">
                   <div className="blog-post-caption">
                     <h3 style={{ textTransform: 'none' }}>
-                      {translate(lang, 'blog.posted')} · {formatDate(post.created_at, lang)}
+                      {t('blog.posted')} · {formatDate(post.created_at, lang)}
                     </h3>
                     <h2>
                       <a
@@ -123,7 +133,7 @@ export function Blog({ lang }: { lang: Lang }) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {translate(lang, 'blog.readMore')}
+                      {t('blog.readMore')}
                       <i className="ri-arrow-right-line"></i>
                     </a>
                   </div>

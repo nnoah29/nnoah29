@@ -8,6 +8,7 @@ import {
   getDefaultPortfolioContent,
 } from '@/lib/admin/defaultPortfolio';
 import type { PortfolioContent, PortfolioSectionKey } from '@/types/admin-portfolio';
+import { LivePostsSection, LiveTestimonialsSection } from './LiveCollections';
 
 interface FieldDescriptor {
   section: PortfolioSectionKey;
@@ -27,6 +28,9 @@ interface SectionEditorProps {
   locale: string;
   activeSection: PortfolioSectionKey;
   searchQuery: string;
+  isSignedIn: boolean;
+  onSignIn: () => Promise<void>;
+  onToast: (kind: 'success' | 'error', message: string) => void;
   onChangeContent: (updater: (prev: PortfolioContent) => PortfolioContent) => void;
   onSelectSection: (section: PortfolioSectionKey) => void;
 }
@@ -36,6 +40,9 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
   locale,
   activeSection,
   searchQuery,
+  isSignedIn,
+  onSignIn,
+  onToast,
   onChangeContent,
   onSelectSection,
 }) => {
@@ -895,7 +902,24 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
   const sectionMeta = PORTFOLIO_SECTIONS.find((s) => s.key === activeSection);
 
   return (
-    <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6 sm:p-7">
+    <div className="space-y-6">
+      {!isSearching && activeSection === 'blog' && (
+        <LivePostsSection
+          isSignedIn={isSignedIn}
+          onSignIn={onSignIn}
+          onToast={onToast}
+        />
+      )}
+
+      {!isSearching && activeSection === 'testimonials' && (
+        <LiveTestimonialsSection
+          isSignedIn={isSignedIn}
+          onSignIn={onSignIn}
+          onToast={onToast}
+        />
+      )}
+
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6 sm:p-7">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-neutral-100">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-neutral-900">
@@ -1025,6 +1049,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
           })}
         </div>
       )}
+      </div>
     </div>
   );
 };

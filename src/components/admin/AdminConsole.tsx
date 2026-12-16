@@ -28,6 +28,7 @@ import {
 } from '@/lib/admin/defaultPortfolio';
 import { signInWithAuthorizedGoogle, signOutAdminSession } from '@/lib/admin/authClient';
 import { auth, testFirestoreConnection } from '@/lib/admin/firebase';
+import { syncPortfolioTextsToLiveSite } from '@/lib/admin/firestoreLiveService';
 import {
   createPortfolioRevision,
   deletePortfolioRevision,
@@ -280,10 +281,16 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     try {
       const clean = sanitizePortfolioContent(content);
       await saveUserPortfolio(user.uid, locale, locale, profileLabel, clean);
+      await syncPortfolioTextsToLiveSite(locale, clean);
       setContent(clean);
       setSavedSnapshotJson(JSON.stringify(clean));
       await loadCloudData(user.uid, locale);
-      showToast('success', `Configuration « ${locale}.json » enregistrée dans le cloud.`);
+      showToast(
+        'success',
+        locale === 'fr' || locale === 'en'
+          ? `Configuration « ${locale}.json » enregistrée et publiée sur le site.`
+          : `Configuration « ${locale}.json » enregistrée dans le cloud.`
+      );
     } catch (err: unknown) {
       showToast(
         'error',
@@ -760,6 +767,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                   locale={locale}
                   activeSection={activeSection}
                   searchQuery={searchQuery}
+                  isSignedIn={Boolean(user)}
+                  onSignIn={handleSignIn}
+                  onToast={showToast}
                   onChangeContent={(updater) => setContent((prev) => updater(prev))}
                   onSelectSection={(sec) => {
                     setSearchQuery('');

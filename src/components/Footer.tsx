@@ -1,9 +1,17 @@
 'use client';
 
 import { useState, MouseEvent } from 'react';
-import { Lang, translate } from '@/lib/i18n';
+import { Lang, translateWithOverrides } from '@/lib/i18n';
 
-export function Footer({ lang }: { lang: Lang }) {
+export function Footer({
+  lang,
+  overrides,
+}: {
+  lang: Lang;
+  overrides?: Record<string, string>;
+}) {
+  const t = (key: string) => translateWithOverrides(lang, key, overrides);
+  const email = t('contact.emailAddressValue');
   const [mousePos, setMousePos] = useState({ x: -9999, y: -9999 });
 
   const radialMask = `radial-gradient(300px circle at ${mousePos.x}px ${mousePos.y}px, black, transparent)`;
@@ -60,11 +68,11 @@ export function Footer({ lang }: { lang: Lang }) {
           <div className="row">
             <div className="col-lg-12">
               <div className="footer-top">
-                <p>{translate(lang, 'footer.prompt')}</p>
+                <p>{t('footer.prompt')}</p>
                 <h2>
-                  <a href="mailto:iam@toffanoah.com">
-                    <span className="firstname">{translate(lang, 'footer.lets')}</span>{' '}
-                    {translate(lang, 'footer.work')}
+                  <a href={`mailto:${email}`}>
+                    <span className="firstname">{t('footer.lets')}</span>{' '}
+                    {t('footer.work')}
                   </a>
                 </h2>
               </div>

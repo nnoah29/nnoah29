@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Lang, translate } from '@/lib/i18n';
+import { Lang, translateWithOverrides } from '@/lib/i18n';
 
 const SECTIONS = [
   { id: 'home', num: '01', name: 'Home' },
@@ -13,7 +13,13 @@ const SECTIONS = [
   { id: 'contact', num: '07', name: 'Contact' },
 ] as const;
 
-export function Nav({ lang }: { lang: Lang }) {
+export function Nav({
+  lang,
+  overrides,
+}: {
+  lang: Lang;
+  overrides?: Record<string, string>;
+}) {
   const [activeSection, setActiveSection] = useState<string>('home');
 
   useEffect(() => {
@@ -51,7 +57,9 @@ export function Nav({ lang }: { lang: Lang }) {
               onClick={() => scrollTo(sec.id)}
             >
               <span className="nav-num">{sec.num}</span>
-              <span className="nav-name">{translate(lang, `nav.${sec.id}`)}</span>
+              <span className="nav-name">
+                {translateWithOverrides(lang, `nav.${sec.id}`, overrides)}
+              </span>
               <span className="nav-line"></span>
             </div>
           ))}

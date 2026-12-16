@@ -1,10 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState, MouseEvent } from 'react';
-import { Lang, translate } from '@/lib/i18n';
+import { Lang, translateWithOverrides } from '@/lib/i18n';
 import { parallax } from '@/lib/parallax';
 
-export function Hero({ lang }: { lang: Lang }) {
+export function Hero({
+  lang,
+  overrides,
+}: {
+  lang: Lang;
+  overrides?: Record<string, string>;
+}) {
+  const t = (key: string) => translateWithOverrides(lang, key, overrides);
   const [mousePos, setMousePos] = useState({ x: -9999, y: -9999 });
   const heroTitleRef = useRef<HTMLDivElement>(null);
   const heroLeftRef = useRef<HTMLDivElement>(null);
@@ -89,12 +96,12 @@ export function Hero({ lang }: { lang: Lang }) {
             <div className="col-lg-3 nido" ref={heroLeftRef}>
               <div className="d-flex flex-column">
                 <div className="hero-content wow fadeInUp delay-0-2s">
-                  <span style={{ whiteSpace: 'pre-wrap' }}>{translate(lang, 'hero.subtitle')}</span>
+                  <span style={{ whiteSpace: 'pre-wrap' }}>{t('hero.subtitle')}</span>
                 </div>
 
                 <div className="hero-content wow fadeInUp delay-0-2s">
                   <a className="theme-btn cv" href="/assets/cv_noah_toffa_fr.pdf">
-                    {translate(lang, 'hero.cvButton')}
+                    {t('hero.cvButton')}
                   </a>
                 </div>
               </div>
@@ -107,9 +114,9 @@ export function Hero({ lang }: { lang: Lang }) {
             <div className="col-lg-3" ref={heroRightRef}>
               <div className="hero-content wow fadeInUp delay-0-4s story">
                 <p>
-                  <span className="iam">{translate(lang, 'hero.iam')}</span>{' '}
-                  <span className="title">{translate(lang, 'hero.title')}</span> <br />
-                  {translate(lang, 'hero.description')}
+                  <span className="iam">{t('hero.iam')}</span>{' '}
+                  <span className="title">{t('hero.title')}</span> <br />
+                  {t('hero.description')}
                 </p>
               </div>
             </div>
