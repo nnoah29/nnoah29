@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   Check,
   ChevronLeft,
@@ -26,7 +26,8 @@ import {
   sanitizePortfolioContent,
   validatePortfolioJson,
 } from '@/lib/admin/defaultPortfolio';
-import { auth, googleProvider, testFirestoreConnection } from '@/lib/admin/firebase';
+import { signInWithAuthorizedGoogle, signOutAdminSession } from '@/lib/admin/authClient';
+import { auth, testFirestoreConnection } from '@/lib/admin/firebase';
 import {
   createPortfolioRevision,
   deletePortfolioRevision,
@@ -119,7 +120,15 @@ const PixelatedHeader: React.FC = () => {
   );
 };
 
-export const AdminConsole: React.FC = () => {
+export interface AdminConsoleProps {
+  authorizedEmail: string;
+  onLockedOut: (reason?: string) => void;
+}
+
+export const AdminConsole: React.FC<AdminConsoleProps> = ({
+  authorizedEmail,
+  onLockedOut,
+}) => {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('editor');
   const [activeSection, setActiveSection] = useState<PortfolioSectionKey>('hero');
   const [searchQuery, setSearchQuery] = useState('');
@@ -182,12 +191,22 @@ export const AdminConsole: React.FC = () => {
       return;
     }
     testFirestoreConnection();
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (
+        firebaseUser &&
+        firebaseUser.email?.trim().toLowerCase() !== authorizedEmail.trim().toLowerCase()
+      ) {
+        await signOutAdminSession();
+        onLockedOut(
+          `Accès refusé : le compte ${firebaseUser.email ?? 'inconnu'} n'est pas autorisé.`
+        );
+        return;
+      }
       setUser(firebaseUser);
       setAuthReady(true);
     });
     return unsubscribe;
-  }, []);
+  }, [authorizedEmail, onLockedOut]);
 
   const loadCloudData = useCallback(
     async (uid: string, targetLocale: string) => {
@@ -234,21 +253,18 @@ export const AdminConsole: React.FC = () => {
   );
 
   const handleSignIn = useCallback(async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-      showToast('success', 'Connexion Google réussie.');
-    } catch (err: unknown) {
-      showToast('error', err instanceof Error ? err.message : 'Échec de la connexion Google.');
+    const result = await signInWithAuthorizedGoogle();
+    if (!result.ok) {
+      await fetch('/api/admin/session', { method: 'DELETE' }).catch(() => undefined);
+      onLockedOut(result.error);
+      return;
     }
-  }, [showToast]);
+    showToast('success', 'Session Google vérifiée.');
+  }, [onLockedOut, showToast]);
 
   const handleSignOut = async () => {
-    try {
-      await signOut(auth);
-      showToast('success', 'Session fermée.');
-    } catch (err: unknown) {
-      showToast('error', err instanceof Error ? err.message : 'Erreur lors de la déconnexion.');
-    }
+    await signOutAdminSession();
+    onLockedOut();
   };
 
   const handleSaveCloud = useCallback(async () => {
@@ -512,20 +528,16 @@ export const AdminConsole: React.FC = () => {
                 Voir le site
                 <ExternalLink className="w-3 h-3" />
               </a>
-              {user && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-neutral-700">{user.email}</span>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="inline-flex items-center gap-1 text-neutral-500 hover:text-io-red underline ml-1 cursor-pointer"
-                  >
-                    <LogOut className="w-3 h-3" />
-                    Déconnexion
-                  </button>
-                </>
-              )}
+              <span aria-hidden="true">·</span>
+              <span className="text-neutral-700">{user?.email || authorizedEmail}</span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1 text-neutral-500 hover:text-io-red underline ml-1 cursor-pointer"
+              >
+                <LogOut className="w-3 h-3" />
+                Déconnexion
+              </button>
             </div>
           </div>
 
@@ -625,13 +637,13 @@ export const AdminConsole: React.FC = () => {
           </div>
         </div>
 
-        {/* Cloud sync banner when signed out */}
+        {/* Cloud sync reconnect banner if session cookie exists but Firebase client auth needs refresh */}
         {authReady && !user && (
           <div className="bg-white rounded-2xl border border-neutral-200 shadow-2xs px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 text-sm text-neutral-700">
               <Cloud className="w-4 h-4 text-io-blue shrink-0" />
               <span>
-                Vos éditions sont conservées localement. Connectez-vous avec Google pour les synchroniser dans Firestore et gérer l’historique des versions.
+                Session serveur active ({authorizedEmail}). Reconnectez Google pour synchroniser avec Firestore et accéder à l’historique cloud.
               </span>
             </div>
             <button
@@ -639,7 +651,7 @@ export const AdminConsole: React.FC = () => {
               onClick={handleSignIn}
               className="text-xs font-semibold text-io-blue hover:underline cursor-pointer whitespace-nowrap"
             >
-              Activer la sync cloud →
+              Reconnecter Google →
             </button>
           </div>
         )}

@@ -1,10 +1,17 @@
-import { AdminConsole } from '@/components/admin/AdminConsole';
+import { AdminGate } from '@/components/admin/AdminGate';
 import { ErrorBoundary } from '@/components/admin/ErrorBoundary';
+import { getVerifiedAdminSession } from '@/lib/admin/authServer';
 
-export default function AdminPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function AdminPage() {
+  const session = await getVerifiedAdminSession();
+
   return (
     <ErrorBoundary>
-      <AdminConsole />
+      <AdminGate
+        initialSession={session ? { email: session.email, uid: session.uid } : null}
+      />
     </ErrorBoundary>
   );
 }

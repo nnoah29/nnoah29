@@ -8,6 +8,7 @@ function initFirebase() {
   const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
   const auth = getAuth(app);
   const googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: 'select_account' });
   return { app, db, auth, googleProvider };
 }
 
