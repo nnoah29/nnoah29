@@ -8,7 +8,11 @@ import {
   getDefaultPortfolioContent,
 } from '@/lib/admin/defaultPortfolio';
 import type { PortfolioContent, PortfolioSectionKey } from '@/types/admin-portfolio';
-import { LivePostsSection, LiveTestimonialsSection } from './LiveCollections';
+import {
+  LiveHeroAssetsSection,
+  LivePostsSection,
+  LiveTestimonialsSection,
+} from './LiveCollections';
 
 interface FieldDescriptor {
   section: PortfolioSectionKey;
@@ -903,6 +907,14 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
 
   return (
     <div className="space-y-6">
+      {!isSearching && activeSection === 'hero' && (
+        <LiveHeroAssetsSection
+          isSignedIn={isSignedIn}
+          onSignIn={onSignIn}
+          onToast={onToast}
+        />
+      )}
+
       {!isSearching && activeSection === 'blog' && (
         <LivePostsSection
           isSignedIn={isSignedIn}

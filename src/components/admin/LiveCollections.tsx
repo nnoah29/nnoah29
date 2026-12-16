@@ -1,18 +1,29 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
   Cloud,
+  ExternalLink,
   Eye,
+  FileText,
+  Image as ImageIcon,
   LogIn,
   MessageSquareQuote,
   Newspaper,
   Plus,
   RefreshCw,
+  RotateCcw,
   Trash2,
+  Upload,
 } from 'lucide-react';
+import {
+  fetchAdminSiteAssetsStatus,
+  resetSiteAsset,
+  uploadSiteAsset,
+} from '@/lib/admin/firestoreAssetsClient';
+import type { SiteAssetKind, SiteAssetsStatus } from '@/lib/backend/firestoreAssets';
 import {
   createLiveLinkedInPost,
   createLiveTestimonial,
@@ -601,6 +612,242 @@ export const LiveTestimonialsSection: React.FC<LiveSectionProps> = ({
               </div>
             ))
           )}
+        </div>
+      </div>
+    </LiveSectionShell>
+  );
+};
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} o`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Ko`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} Mo`;
+}
+
+export const LiveHeroAssetsSection: React.FC<LiveSectionProps> = ({
+  isSignedIn,
+  onSignIn,
+  onToast,
+}) => {
+  const [assets, setAssets] = useState<SiteAssetsStatus>({ cv: null, photo: null });
+  const [loading, setLoading] = useState(false);
+  const [permissionDenied, setPermissionDenied] = useState(false);
+  const [busyKind, setBusyKind] = useState<SiteAssetKind | null>(null);
+
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const cvInputRef = useRef<HTMLInputElement | null>(null);
+
+  const loadAssets = useCallback(async () => {
+    if (!isSignedIn) return;
+    setLoading(true);
+    setPermissionDenied(false);
+    try {
+      setAssets(await fetchAdminSiteAssetsStatus());
+    } catch (err) {
+      if (isPermissionError(err)) {
+        setPermissionDenied(true);
+      } else {
+        onToast('error', err instanceof Error ? err.message : 'Erreur Firestore.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [isSignedIn, onToast]);
+
+  useEffect(() => {
+    loadAssets();
+  }, [loadAssets]);
+
+  const handleFileSelected = async (
+    kind: SiteAssetKind,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setBusyKind(kind);
+    try {
+      const meta = await uploadSiteAsset(kind, file);
+      setAssets((prev) => ({ ...prev, [kind]: meta }));
+      onToast(
+        'success',
+        kind === 'cv'
+          ? `CV « ${meta.fileName} » mis en ligne sur le site.`
+          : `Photo « ${meta.fileName} » mise à jour sur le site.`
+      );
+    } catch (err) {
+      if (isPermissionError(err)) {
+        setPermissionDenied(true);
+      } else {
+        onToast('error', err instanceof Error ? err.message : 'Envoi impossible.');
+      }
+    } finally {
+      setBusyKind(null);
+    }
+  };
+
+  const handleReset = async (kind: SiteAssetKind) => {
+    setBusyKind(kind);
+    try {
+      await resetSiteAsset(kind);
+      setAssets((prev) => ({ ...prev, [kind]: null }));
+      onToast(
+        'success',
+        kind === 'cv'
+          ? 'CV par défaut rétabli.'
+          : 'Photo par défaut rétablie.'
+      );
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Réinitialisation impossible.');
+    } finally {
+      setBusyKind(null);
+    }
+  };
+
+  const activePhotoSrc = assets.photo
+    ? `/api/media/photo?v=${encodeURIComponent(assets.photo.updatedAt)}`
+    : '/assets/images/about/me_nb.webp';
+
+  const activeCvHref = assets.cv
+    ? `/api/media/cv?v=${encodeURIComponent(assets.cv.updatedAt)}`
+    : '/assets/cv_noah_toffa_fr.pdf';
+
+  return (
+    <LiveSectionShell
+      title="Médias du Hero (Photo & CV)"
+      subtitle="Remplacez votre photo de profil et votre CV PDF en direct sans redéployer le site."
+      icon={<ImageIcon className="w-4 h-4" />}
+      isSignedIn={isSignedIn}
+      loading={loading}
+      permissionDenied={permissionDenied}
+      onSignIn={onSignIn}
+      onRefresh={loadAssets}
+    >
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Photo card */}
+        <div className="rounded-xl border border-neutral-200 bg-neutral-50/50 p-4 flex items-center gap-4">
+          <img
+            src={activePhotoSrc}
+            alt="Aperçu profil"
+            className="w-16 h-20 object-cover rounded-xl border border-neutral-200 shrink-0 bg-neutral-100"
+          />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <p className="text-xs font-semibold text-neutral-900">Photo de profil</p>
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                    assets.photo
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-neutral-200/70 text-neutral-600'
+                  }`}
+                >
+                  {assets.photo ? 'Personnalisée' : 'Par défaut'}
+                </span>
+              </div>
+              <p className="text-[11px] text-neutral-500 truncate mt-0.5">
+                {assets.photo
+                  ? `${assets.photo.fileName} · ${formatBytes(assets.photo.sizeBytes)}`
+                  : 'me_nb.webp'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={busyKind !== null}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white text-[11px] font-medium hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
+              >
+                <Upload className="w-3 h-3" />
+                {busyKind === 'photo' ? 'Envoi...' : 'Changer la photo'}
+              </button>
+              {assets.photo && (
+                <button
+                  type="button"
+                  onClick={() => handleReset('photo')}
+                  disabled={busyKind !== null}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white text-[11px] font-medium text-neutral-600 hover:text-io-red disabled:opacity-50 cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Rétablir
+                </button>
+              )}
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/webp,image/jpeg,image/png,image/avif"
+                onChange={(e) => handleFileSelected('photo', e)}
+                className="hidden"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* CV PDF card */}
+        <div className="rounded-xl border border-neutral-200 bg-neutral-50/50 p-4 flex items-center gap-4">
+          <div className="w-16 h-20 rounded-xl border border-neutral-200 bg-white flex items-center justify-center shrink-0 text-neutral-700">
+            <FileText className="w-7 h-7" />
+          </div>
+          <div className="min-w-0 flex-1 space-y-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <p className="text-xs font-semibold text-neutral-900">Curriculum Vitae (PDF)</p>
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                    assets.cv
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-neutral-200/70 text-neutral-600'
+                  }`}
+                >
+                  {assets.cv ? 'Personnalisé' : 'Par défaut'}
+                </span>
+              </div>
+              <p className="text-[11px] text-neutral-500 truncate mt-0.5">
+                {assets.cv
+                  ? `${assets.cv.fileName} · ${formatBytes(assets.cv.sizeBytes)}`
+                  : 'cv_noah_toffa_fr.pdf'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => cvInputRef.current?.click()}
+                disabled={busyKind !== null}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white text-[11px] font-medium hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
+              >
+                <Upload className="w-3 h-3" />
+                {busyKind === 'cv' ? 'Envoi...' : 'Importer un CV'}
+              </button>
+              <a
+                href={activeCvHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white text-[11px] font-medium text-neutral-700 hover:bg-neutral-50"
+              >
+                <ExternalLink className="w-3 h-3" />
+                Ouvrir
+              </a>
+              {assets.cv && (
+                <button
+                  type="button"
+                  onClick={() => handleReset('cv')}
+                  disabled={busyKind !== null}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white text-[11px] font-medium text-neutral-600 hover:text-io-red disabled:opacity-50 cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Rétablir
+                </button>
+              )}
+              <input
+                ref={cvInputRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={(e) => handleFileSelected('cv', e)}
+                className="hidden"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </LiveSectionShell>

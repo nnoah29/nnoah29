@@ -1,17 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useState, MouseEvent } from 'react';
+import { useEffect, useRef, useState, MouseEvent, CSSProperties } from 'react';
 import { Lang, translateWithOverrides } from '@/lib/i18n';
 import { parallax } from '@/lib/parallax';
 
 export function Hero({
   lang,
   overrides,
+  cvUrl = '/assets/cv_noah_toffa_fr.pdf',
+  photoUrl = '/assets/images/about/me_nb.webp',
 }: {
   lang: Lang;
   overrides?: Record<string, string>;
+  cvUrl?: string;
+  photoUrl?: string;
 }) {
   const t = (key: string) => translateWithOverrides(lang, key, overrides);
+  const heroStyle = {
+    '--hero-photo-url': `url('${photoUrl}')`,
+  } as CSSProperties;
   const [mousePos, setMousePos] = useState({ x: -9999, y: -9999 });
   const heroTitleRef = useRef<HTMLDivElement>(null);
   const heroLeftRef = useRef<HTMLDivElement>(null);
@@ -45,7 +52,7 @@ export function Hero({
 
   return (
     <div data-scope="hero">
-      <section id="home" className="main-hero-area" onMouseMove={onMouseMove}>
+      <section id="home" className="main-hero-area" style={heroStyle} onMouseMove={onMouseMove}>
         {/* Infinite Grid: dim base layer (always visible) */}
         <div className="grid-layer grid-dim" aria-hidden="true">
           <svg className="grid-svg">
@@ -100,7 +107,7 @@ export function Hero({
                 </div>
 
                 <div className="hero-content wow fadeInUp delay-0-2s">
-                  <a className="theme-btn cv" href="/assets/cv_noah_toffa_fr.pdf">
+                  <a className="theme-btn cv" href={cvUrl}>
                     {t('hero.cvButton')}
                   </a>
                 </div>
@@ -108,7 +115,7 @@ export function Hero({
             </div>
             <div className="col-lg-6 me">
               <div className="hero-image" ref={heroImgRef}>
-                <img src="/assets/images/about/me_nb.webp" alt="Noah TOFFA" width={900} height={1260} />
+                <img src={photoUrl} alt="Noah TOFFA" width={900} height={1260} />
               </div>
             </div>
             <div className="col-lg-3" ref={heroRightRef}>

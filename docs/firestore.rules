@@ -32,6 +32,17 @@ service cloud.firestore {
       allow write: if isAdminEmail();
     }
 
+    // Médias du site (CV PDF et photo Hero) : lecture publique, écriture réservée à l'admin
+    match /site_assets/{assetId} {
+      allow read: if true;
+      allow write: if isAdminEmail();
+
+      match /chunks/{chunkId} {
+        allow read: if true;
+        allow write: if isAdminEmail();
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

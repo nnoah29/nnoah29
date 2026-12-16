@@ -14,6 +14,7 @@ let siteContentCatalog;
 let validation;
 let firestoreRest;
 let stores;
+let firestoreAssets;
 
 function transpileFile(relPath, outName, replacements = []) {
   let source = fs.readFileSync(path.join(root, relPath), 'utf8');
@@ -54,6 +55,11 @@ before(async () => {
     ],
   ]);
   stores = await transpileFile('src/lib/backend/stores.ts', 'stores.mjs');
+  firestoreAssets = await transpileFile(
+    'src/lib/backend/firestoreAssets.ts',
+    'firestoreAssets.mjs',
+    [[/from '\.\/firestoreRest'/, "from './firestoreRest.mjs'"]]
+  );
 });
 
 after(() => {
@@ -179,5 +185,31 @@ describe('Firestore REST document decoding & ordering', () => {
       sorted.map((x) => x.id),
       ['c', 'a', 'b']
     );
+  });
+});
+
+describe('Firestore chunked site assets (CV & Photo)', () => {
+  it('splits base64 into chunks, decodes metadata, and reassembles binary cleanly', () => {
+    const original = Buffer.from('%PDF-1.7 test content for CV upload and photo storage!');
+    const b64 = original.toString('base64');
+    const chunks = firestoreAssets.splitBase64Chunks(b64, 16);
+    assert.ok(chunks.length > 1);
+
+    const meta = firestoreAssets.decodeAssetMeta({
+      kind: 'cv',
+      fileName: 'mon_cv.pdf',
+      contentType: 'application/pdf',
+      sizeBytes: original.byteLength,
+      chunkCount: chunks.length,
+      updatedAt: '2026-12-16T20:00:00.000Z',
+    });
+    assert.ok(meta);
+    assert.equal(meta.fileName, 'mon_cv.pdf');
+
+    const docs = chunks
+      .map((data, index) => ({ id: String(index), index, data }))
+      .reverse(); // verify ordering by index regardless of Firestore order
+    const reassembled = firestoreAssets.assembleAssetBuffer(meta, docs);
+    assert.deepEqual(reassembled, original);
   });
 });

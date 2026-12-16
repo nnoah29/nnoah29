@@ -2,6 +2,7 @@ import type { LinkedInPost } from '@/components/home/Blog';
 import type { Testimonial } from '@/components/home/Testimonials';
 import type { PublicProject } from '@/lib/github-repos';
 import type { Project } from '@/lib/portfolio';
+import { getSiteAssetsStatus } from './firestoreAssets';
 import { listFirestoreCollection } from './firestoreRest';
 import { getPortfolioProjects } from './githubService';
 import { textsByLanguage } from './siteContentCatalog';
@@ -173,18 +174,27 @@ export async function getPublicGithubReposServer(): Promise<PublicProject[]> {
   return lists.flat().sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
 }
 
+export const DEFAULT_CV_URL = '/assets/cv_noah_toffa_fr.pdf';
+export const DEFAULT_PHOTO_URL = '/assets/images/about/me_nb.webp';
+
 export async function getHomePageData(): Promise<{
   projects?: Project[];
   testimonials?: Testimonial[];
   posts?: LinkedInPost[];
   content: { fr: Record<string, string>; en: Record<string, string> };
+  cvUrl: string;
+  photoUrl: string;
 }> {
-  const [portfolioRes, testimonialsRes, postsRes, contentRes] = await Promise.allSettled([
-    getPortfolioProjects(true),
-    getPublicTestimonials(3600),
-    getPublicLinkedInPosts(3600),
-    getPublicSiteContent(3600),
-  ]);
+  const [portfolioRes, testimonialsRes, postsRes, contentRes, assetsRes] =
+    await Promise.allSettled([
+      getPortfolioProjects(true),
+      getPublicTestimonials(3600),
+      getPublicLinkedInPosts(3600),
+      getPublicSiteContent(3600),
+      getSiteAssetsStatus(3600),
+    ]);
+
+  const assets = assetsRes.status === 'fulfilled' ? assetsRes.value : { cv: null, photo: null };
 
   return {
     projects:
@@ -203,5 +213,11 @@ export async function getHomePageData(): Promise<{
       contentRes.status === 'fulfilled' && contentRes.value.ok
         ? contentRes.value.content
         : { fr: {}, en: {} },
+    cvUrl: assets.cv
+      ? `/api/media/cv?v=${encodeURIComponent(assets.cv.updatedAt)}`
+      : DEFAULT_CV_URL,
+    photoUrl: assets.photo
+      ? `/api/media/photo?v=${encodeURIComponent(assets.photo.updatedAt)}`
+      : DEFAULT_PHOTO_URL,
   };
 }

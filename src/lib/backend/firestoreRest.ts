@@ -17,7 +17,7 @@ interface FirestoreDocument {
   updateTime?: string;
 }
 
-function getFirestoreRestBase(): string {
+export function getFirestoreRestBase(): string {
   const projectId = firebaseConfig.projectId;
   const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
   return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
@@ -55,12 +55,53 @@ export function decodeFirestoreDocument(doc: FirestoreDocument): Record<string, 
   return out;
 }
 
+export async function getFirestoreDocument(
+  docPath: string,
+  revalidateSeconds?: number
+): Promise<{ doc: Record<string, unknown> | null; ok: boolean }> {
+  const baseUrl = getFirestoreRestBase();
+  const encodedPath = docPath
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+  const url = new URL(`${baseUrl}/${encodedPath}`);
+  if (firebaseConfig.apiKey) {
+    url.searchParams.set('key', firebaseConfig.apiKey);
+  }
+
+  try {
+    const fetchInit: RequestInit =
+      typeof revalidateSeconds === 'number' && revalidateSeconds > 0
+        ? { next: { revalidate: revalidateSeconds } }
+        : { cache: 'no-store' };
+    const res = await fetch(url.toString(), fetchInit);
+    if (res.status === 404) {
+      return { doc: null, ok: true };
+    }
+    if (!res.ok) {
+      console.error(`Firestore REST ${docPath} returned ${res.status}`);
+      return { doc: null, ok: false };
+    }
+    const payload = (await res.json()) as FirestoreDocument;
+    return { doc: decodeFirestoreDocument(payload), ok: true };
+  } catch (error) {
+    console.error(`Firestore REST unreachable for ${docPath}:`, error);
+    return { doc: null, ok: false };
+  }
+}
+
 export async function listFirestoreCollection(
-  collectionName: string,
+  collectionPath: string,
   revalidateSeconds?: number
 ): Promise<{ rows: Record<string, unknown>[]; ok: boolean }> {
   const baseUrl = getFirestoreRestBase();
-  const url = new URL(`${baseUrl}/${encodeURIComponent(collectionName)}`);
+  const encodedPath = collectionPath
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+  const url = new URL(`${baseUrl}/${encodedPath}`);
   url.searchParams.set('pageSize', '100');
   if (firebaseConfig.apiKey) {
     url.searchParams.set('key', firebaseConfig.apiKey);
@@ -76,14 +117,14 @@ export async function listFirestoreCollection(
       return { rows: [], ok: true };
     }
     if (!res.ok) {
-      console.error(`Firestore REST ${collectionName} returned ${res.status}`);
+      console.error(`Firestore REST ${collectionPath} returned ${res.status}`);
       return { rows: [], ok: false };
     }
     const payload = (await res.json()) as { documents?: FirestoreDocument[] };
     const rows = (payload.documents ?? []).map(decodeFirestoreDocument);
     return { rows, ok: true };
   } catch (error) {
-    console.error(`Firestore REST unreachable for ${collectionName}:`, error);
+    console.error(`Firestore REST unreachable for ${collectionPath}:`, error);
     return { rows: [], ok: false };
   }
 }

@@ -32,7 +32,12 @@ export default async function HomePage({
     <>
       <Cursor />
       <Header lang={lang} />
-      <Hero lang={lang} overrides={overrides} />
+      <Hero
+        lang={lang}
+        overrides={overrides}
+        cvUrl={data.cvUrl}
+        photoUrl={data.photoUrl}
+      />
       <About lang={lang} overrides={overrides} />
       <Services lang={lang} overrides={overrides} />
       <Portfolio lang={lang} initialProjects={data.projects} overrides={overrides} />

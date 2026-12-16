@@ -27,7 +27,7 @@ const LINKEDIN_COLLECTION = 'linkedin_posts';
 const TESTIMONIALS_COLLECTION = 'testimonials';
 const CONTENT_COLLECTION = 'site_content';
 
-async function revalidateSitePages(): Promise<void> {
+export async function revalidateSitePages(): Promise<void> {
   await fetch('/api/admin/revalidate', { method: 'POST' }).catch(() => undefined);
 }
 
