@@ -14,6 +14,25 @@
     position: relative;
 }
 
+[data-scope="hero"] .construction-background {
+    position: absolute;
+    z-index: 0;
+    inset-inline: 0;
+    bottom: 0;
+    height: clamp(320px, 52vh, 560px);
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0.48;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.22) 18%, #000 55%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.22) 18%, #000 55%);
+}
+
+[data-scope="hero"] .construction-background canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 
 [data-scope="hero"] .hero-content h2 {
     font-weight: 500;

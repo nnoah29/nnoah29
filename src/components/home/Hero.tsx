@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, MouseEvent, CSSProperties } from 'react';
 import { Lang, translateWithOverrides } from '@/lib/i18n';
 import { parallax } from '@/lib/parallax';
+import { ConstructionBackground } from '@/components/construction-bg/ConstructionBackground';
 
 export function Hero({
   lang,
@@ -88,6 +89,8 @@ export function Hero({
         <div className="glow-container" aria-hidden="true">
           <div className="ambient-glow glow-gold"></div>
         </div>
+
+        <ConstructionBackground />
 
         <div className="container">
           <div className="row">
